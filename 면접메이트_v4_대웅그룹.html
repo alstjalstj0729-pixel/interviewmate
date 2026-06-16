@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>면접메이트 v4 — 대웅그룹</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  --orange:#F97316;--orange-d:#EA6A0A;--orange-l:#FFF7ED;--orange-p:#FFEDD5;
+  --bg:#F8F7F5;--white:#fff;--border:#E7E5E4;
+  --g50:#F9FAFB;--g100:#F3F4F6;--g200:#E5E7EB;--g300:#D1D5DB;
+  --g400:#9CA3AF;--g500:#6B7280;--g600:#4B5563;--g900:#111827;
+  --red:#EF4444;--green:#22C55E;--blue:#3B82F6;
+  --font:'Noto Sans KR',sans-serif;--mono:'IBM Plex Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--g900);font-size:14px;line-height:1.6;}
+button{font-family:var(--font);cursor:pointer;border:none;background:none;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:var(--g200);border-radius:2px;}
+
+/* ── LOGIN ── */
+#loginScreen{position:fixed;inset:0;z-index:9999;display:flex;}
+#loginScreen.hidden{display:none;}
+.ll{flex:1;background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:48px;}
+.ll-inner{width:100%;max-width:360px;}
+.ll-logo{display:flex;align-items:center;gap:8px;margin-bottom:40px;}
+.ll-dot{width:9px;height:9px;border-radius:50%;background:var(--orange);}
+.ll-name{font-size:17px;font-weight:700;}
+.ll-badge{font-size:10px;font-weight:600;background:var(--orange-l);color:var(--orange-d);padding:2px 8px;border-radius:20px;}
+.ll h1{font-size:26px;font-weight:700;letter-spacing:-.5px;margin-bottom:6px;}
+.ll-sub{font-size:13px;color:var(--g400);margin-bottom:32px;}
+.ll-label{font-size:12px;font-weight:600;color:var(--g600);display:block;margin-bottom:6px;}
+.ll-input{width:100%;padding:12px 14px;border:1.5px solid var(--g200);border-radius:9px;font-size:14px;font-family:var(--font);outline:none;transition:border-color .2s;}
+.ll-input:focus{border-color:var(--orange);}
+.ll-field{margin-bottom:14px;}
+.ll-btn{width:100%;padding:13px;margin-top:6px;background:var(--orange);color:#fff;border-radius:9px;font-size:14px;font-weight:700;border:none;font-family:var(--font);cursor:pointer;transition:background .2s;}
+.ll-btn:hover{background:var(--orange-d);}
+.ll-err{font-size:12px;color:var(--red);margin-top:10px;min-height:16px;}
+.lr{flex:1;background:#0C0A09;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:48px;position:relative;overflow:hidden;}
+.lr-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(249,115,22,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(249,115,22,.04) 1px,transparent 1px);background-size:36px 36px;}
+.lr-glow{position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(249,115,22,.15) 0%,transparent 70%);top:-80px;right:-80px;}
+.lr-inner{position:relative;z-index:1;text-align:center;max-width:340px;}
+.lr-icon{font-size:36px;margin-bottom:20px;}
+.lr-title{font-size:26px;font-weight:700;color:#fff;line-height:1.3;margin-bottom:12px;}
+.lr-title span{color:var(--orange);}
+.lr-desc{font-size:13px;color:rgba(255,255,255,.4);line-height:1.8;margin-bottom:28px;}
+.lr-feat{display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(255,255,255,.45);margin-bottom:10px;text-align:left;}
+.lr-feat-dot{width:5px;height:5px;border-radius:50%;background:var(--orange);opacity:.7;flex-shrink:0;}
+
+/* ── LAYOUT ── */
+.header{height:54px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:100;}
+.h-logo{display:flex;align-items:center;gap:8px;cursor:pointer;}
+.h-dot{width:7px;height:7px;border-radius:50%;background:var(--orange);}
+.h-name{font-size:16px;font-weight:700;}
+.h-tag{font-size:11px;color:var(--g400);margin-left:4px;}
+.h-right{display:flex;align-items:center;gap:8px;}
+.h-user{display:none;align-items:center;gap:6px;background:var(--orange-l);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--orange-d);font-weight:600;}
+.h-user-dot{width:5px;height:5px;border-radius:50%;background:var(--orange);}
+.h-btn{padding:5px 12px;border-radius:7px;font-size:12px;font-weight:600;border:1px solid var(--g200);color:var(--g500);transition:all .15s;cursor:pointer;}
+.h-btn:hover{border-color:var(--orange);color:var(--orange);background:var(--orange-l);}
+.app{display:flex;min-height:calc(100vh - 54px);}
+.sidebar{width:210px;background:#fff;border-right:1px solid var(--border);padding:20px 10px;position:sticky;top:54px;height:calc(100vh - 54px);overflow-y:auto;flex-shrink:0;}
+.sb-label{font-size:10px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--g300);padding:0 8px 6px;}
+.nav{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--g500);transition:all .15s;margin-bottom:2px;}
+.nav:hover{background:var(--g50);color:var(--g900);}
+.nav.active{background:var(--orange-l);color:var(--orange-d);font-weight:600;}
+.nav-ic{font-size:14px;width:18px;text-align:center;flex-shrink:0;}
+.sb-div{border:none;border-top:1px solid var(--border);margin:12px 6px;}
+.sb-session{padding:10px;background:var(--orange-l);border-radius:9px;font-size:12px;}
+.sb-session-name{font-weight:700;color:var(--orange-d);}
+.sb-session-meta{color:#C2530A;margin-top:2px;line-height:1.5;}
+.content{flex:1;padding:28px 32px;min-width:0;}
+.page{display:none;}
+.page.active{display:block;}
+
+/* ── INPUT STEPS ── */
+.step-header{margin-bottom:24px;}
+.step-eye{font-size:11px;font-weight:600;color:var(--orange);letter-spacing:.7px;text-transform:uppercase;margin-bottom:6px;}
+.step-title{font-size:21px;font-weight:700;letter-spacing:-.4px;}
+.step-desc{font-size:13px;color:var(--g400);margin-top:4px;}
+.step-flow{display:flex;align-items:center;gap:0;margin-bottom:28px;}
+.step-item{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:9px;font-size:13px;font-weight:600;background:var(--g100);color:var(--g400);flex:1;}
+.step-item.active{background:var(--orange-l);color:var(--orange-d);}
+.step-item.done{background:#F0FDF4;color:#166534;}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--g200);color:var(--g500);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-item.active .step-num{background:var(--orange);color:#fff;}
+.step-item.done .step-num{background:#22C55E;color:#fff;}
+.step-arrow{color:var(--g200);font-size:16px;padding:0 4px;flex-shrink:0;}
+.input-card{background:#fff;border-radius:13px;border:1px solid var(--border);padding:22px 24px;margin-bottom:16px;}
+.ic-head{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.ic-icon{width:30px;height:30px;border-radius:8px;background:var(--orange-l);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.ic-title{font-size:14px;font-weight:700;}
+.ic-badge{margin-left:auto;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;}
+.ic-badge.req{background:var(--orange);color:#fff;}
+.ic-badge.opt{background:var(--g100);color:var(--g500);}
+.ic-desc{font-size:12px;color:var(--g400);margin-bottom:14px;line-height:1.6;}
+.textarea{width:100%;padding:12px 14px;border:1px solid var(--g200);border-radius:9px;font-size:13px;line-height:1.7;resize:vertical;outline:none;font-family:var(--font);color:var(--g900);transition:border-color .2s;}
+.textarea:focus{border-color:var(--orange);}
+.upload-zone{border:1.5px dashed var(--g200);border-radius:9px;padding:14px 18px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .2s;color:var(--g400);font-size:13px;font-weight:500;margin-bottom:10px;}
+.upload-zone:hover{border-color:var(--orange);background:var(--orange-l);color:var(--orange-d);}
+.or-line{display:flex;align-items:center;gap:10px;color:var(--g300);font-size:12px;margin-bottom:10px;}
+.or-line::before,.or-line::after{content:'';flex:1;border-top:1px solid var(--g200);}
+.pdf-ok{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;font-size:12px;color:#166534;display:flex;align-items:center;gap:6px;margin-bottom:10px;}
+.pdf-ing{background:var(--orange-l);border:1px solid var(--orange-p);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--orange-d);display:flex;align-items:center;gap:6px;margin-bottom:10px;}
+.pdf-err{background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:8px 12px;font-size:12px;color:#991B1B;display:flex;align-items:center;gap:6px;margin-bottom:10px;}
+.nav-btns{display:flex;gap:10px;margin-top:8px;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:9px;font-size:13px;font-weight:700;transition:all .15s;cursor:pointer;font-family:var(--font);}
+.btn-primary{background:var(--orange);color:#fff;border:none;box-shadow:0 4px 14px rgba(249,115,22,.25);}
+.btn-primary:hover{background:var(--orange-d);transform:translateY(-1px);}
+.btn-primary:disabled{background:var(--g200);color:var(--g400);box-shadow:none;transform:none;cursor:not-allowed;}
+.btn-outline{background:#fff;color:var(--g600);border:1px solid var(--g200);}
+.btn-outline:hover{border-color:var(--orange);color:var(--orange);background:var(--orange-l);}
+.btn-ghost{background:transparent;color:var(--g400);padding:8px 12px;font-size:12px;}
+.btn-ghost:hover{color:var(--orange);background:var(--orange-l);}
+.gen-btn{width:100%;padding:15px;font-size:15px;font-weight:700;background:var(--orange);color:#fff;border-radius:12px;border:none;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:all .2s;font-family:var(--font);box-shadow:0 4px 14px rgba(249,115,22,.3);}
+.gen-btn:hover{background:var(--orange-d);transform:translateY(-1px);}
+.gen-btn:disabled{background:var(--g200);color:var(--g400);box-shadow:none;transform:none;cursor:not-allowed;}
+
+/* ── BRIEFING ── */
+.briefing-card{background:linear-gradient(135deg,#431407 0%,#7C2D12 60%,#9A3412 100%);border-radius:14px;padding:26px 28px;color:#fff;margin-bottom:20px;position:relative;overflow:hidden;}
+.bc-deco{position:absolute;border-radius:50%;background:rgba(249,115,22,.12);}
+.bc-deco:nth-child(1){width:200px;height:200px;top:-60px;right:-30px;}
+.bc-deco:nth-child(2){width:120px;height:120px;bottom:-30px;left:40%;}
+.bc-inner{position:relative;z-index:1;}
+.bc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;gap:16px;}
+.bc-name{font-size:20px;font-weight:700;letter-spacing:-.3px;}
+.bc-meta{font-size:12px;opacity:.5;margin-top:3px;}
+.bc-tags{display:flex;flex-wrap:wrap;gap:5px;}
+.bc-tag{background:rgba(249,115,22,.22);color:#FED7AA;font-size:11px;padding:2px 9px;border-radius:20px;font-weight:600;border:1px solid rgba(249,115,22,.25);}
+/* FIT 게이지 */
+.fit-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+.fit-item{background:rgba(255,255,255,.07);border-radius:8px;padding:10px 12px;}
+.fit-label{font-size:10px;font-weight:600;opacity:.5;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.fit-bar-wrap{background:rgba(255,255,255,.1);border-radius:4px;height:6px;margin-bottom:4px;}
+.fit-bar{height:6px;border-radius:4px;transition:width .8s ease;}
+.fit-bar.high{background:#4ADE80;}
+.fit-bar.mid{background:#FACC15;}
+.fit-bar.low{background:#F87171;}
+.fit-grade{font-size:12px;font-weight:700;}
+.fit-grade.high{color:#4ADE80;}
+.fit-grade.mid{color:#FACC15;}
+.fit-grade.low{color:#F87171;}
+/* 반드시 확인 */
+.must-block{background:rgba(255,255,255,.06);border-radius:9px;padding:12px 14px;}
+.must-label{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;opacity:.4;margin-bottom:8px;}
+.must-item{font-size:12.5px;display:flex;align-items:flex-start;gap:8px;margin-bottom:5px;opacity:.85;line-height:1.5;}
+.must-num{background:rgba(249,115,22,.35);color:#FED7AA;font-size:10px;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+
+/* ── TOOLBAR ── */
+.result-toolbar{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:9px;border:1px solid var(--border);padding:9px 14px;margin-bottom:18px;}
+.rt-left{display:flex;align-items:center;gap:6px;}
+.rt-right{display:flex;align-items:center;gap:6px;}
+
+/* ── TABS ── */
+.stabs{display:flex;gap:3px;background:var(--g100);border-radius:10px;padding:4px;margin-bottom:18px;}
+.stab{flex:1;padding:8px 14px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;text-align:center;color:var(--g400);border:none;background:transparent;font-family:var(--font);}
+.stab.active{background:#fff;color:var(--g900);box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* ── QUESTION CARD (가이드 카드) ── */
+.qcard{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:8px;background:#fff;transition:box-shadow .15s,border-color .15s;}
+.qcard:hover{box-shadow:0 2px 8px rgba(0,0,0,.07);border-color:var(--g300);}
+.qcard-head{padding:14px 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;cursor:pointer;user-select:none;}
+.qcard-left{display:flex;align-items:flex-start;gap:10px;flex:1;}
+.qnum{font-family:var(--mono);font-size:10px;color:var(--g300);min-width:20px;padding-top:3px;}
+.qtxt{font-size:13.5px;font-weight:500;line-height:1.6;color:var(--g900);}
+.qtags{margin-top:5px;display:flex;gap:4px;flex-wrap:wrap;}
+.qtag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;}
+.qtag-career{background:#FEF3C7;color:#92400E;}
+.qtag-perf{background:#ECFDF5;color:#047857;}
+.qtag-skill{background:var(--g100);color:var(--g500);}
+.qtag-risk{background:#FEE2E2;color:#991B1B;}
+.qtag-culture{background:#EDE9FE;color:#5B21B6;}
+.qtag-dwat{background:#FCE7F3;color:#9D174D;}
+.qcard-actions{display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.copy-btn{padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;background:var(--g50);border:1px solid var(--g200);color:var(--g400);cursor:pointer;transition:all .15s;}
+.copy-btn:hover{border-color:var(--orange);color:var(--orange);background:var(--orange-l);}
+.copy-btn.copied{background:#F0FDF4;border-color:#BBF7D0;color:#166534;}
+.exp-btn{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:var(--g100);color:var(--g400);transition:all .15s;cursor:pointer;flex-shrink:0;}
+.exp-btn:hover{background:var(--orange-l);color:var(--orange);}
+.qcard-body{display:none;border-top:1px solid var(--g100);background:var(--g50);}
+.qcard-body.open{display:block;}
+
+/* 가이드 섹션들 */
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--g100);}
+.guide-cell{padding:12px 16px;border-right:1px solid var(--g100);}
+.guide-cell:last-child{border-right:none;}
+.guide-cell.full{grid-column:1/-1;border-right:none;}
+.guide-label{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--g300);margin-bottom:6px;display:flex;align-items:center;gap:5px;}
+.guide-label-icon{font-size:12px;}
+.guide-value{font-size:12.5px;color:var(--g600);line-height:1.6;}
+.guide-value li{margin-left:14px;margin-bottom:2px;}
+/* 용어설명 */
+.term-box{background:#fff;border:1px solid var(--g200);border-radius:7px;padding:8px 12px;margin-bottom:5px;}
+.term-word{font-size:12px;font-weight:700;color:var(--g900);margin-bottom:2px;}
+.term-desc{font-size:12px;color:var(--g500);line-height:1.5;}
+/* 법적주의 */
+.legal-box{background:#FEF2F2;border:1px solid #FECACA;border-radius:7px;padding:10px 12px;}
+.legal-bad{font-size:12px;color:#991B1B;margin-bottom:4px;display:flex;gap:6px;align-items:flex-start;}
+.legal-good{font-size:12px;color:#166534;display:flex;gap:6px;align-items:flex-start;}
+/* BARS */
+.bars-wrap{padding:12px 16px;}
+.bars-title{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--g300);margin-bottom:10px;}
+.bars-item{border-radius:8px;overflow:hidden;margin-bottom:7px;}
+.bars-head{padding:7px 12px;display:flex;align-items:center;justify-content:space-between;}
+.bars-body{padding:10px 12px;background:#fff;}
+.bars-quote{font-size:12px;color:var(--g600);line-height:1.7;padding-left:10px;border-left:2px solid;margin-bottom:5px;font-style:italic;}
+.bars-trait{font-size:11px;color:var(--g400);}
+.bars-high .bars-head{background:#ECFDF5;} .bars-high .bars-label{color:#047857;font-size:12px;font-weight:700;} .bars-high .bars-score{color:#047857;font-size:15px;font-weight:900;} .bars-high .bars-quote{border-color:#6EE7B7;}
+.bars-mid .bars-head{background:#FFFBEB;} .bars-mid .bars-label{color:#B45309;font-size:12px;font-weight:700;} .bars-mid .bars-score{color:#B45309;font-size:15px;font-weight:900;} .bars-mid .bars-quote{border-color:#FDE68A;}
+.bars-low .bars-head{background:#FEF2F2;} .bars-low .bars-label{color:#DC2626;font-size:12px;font-weight:700;} .bars-low .bars-score{color:#DC2626;font-size:15px;font-weight:900;} .bars-low .bars-quote{border-color:#FCA5A5;}
+/* 답변기록 */
+.ans-box{margin:0 16px 12px;background:var(--orange-l);border:1px solid var(--orange-p);border-radius:8px;padding:10px 12px;}
+.ans-label{font-size:10px;font-weight:700;color:var(--orange-d);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.ans-text{font-size:13px;color:#431407;line-height:1.6;white-space:pre-wrap;}
+.ans-empty{font-size:12px;color:var(--g400);font-style:italic;}
+
+/* ── 법적주의 고정탭 ── */
+.legal-guide-card{background:#fff;border-radius:10px;border:1px solid var(--border);padding:18px 20px;margin-bottom:10px;}
+.lg-title{font-size:13px;font-weight:700;color:var(--g900);margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.lg-row{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;}
+.lg-bad{flex:1;background:#FEF2F2;border-radius:7px;padding:8px 12px;}
+.lg-good{flex:1;background:#F0FDF4;border-radius:7px;padding:8px 12px;}
+.lg-badge{font-size:10px;font-weight:700;padding:1px 7px;border-radius:20px;margin-bottom:4px;display:inline-block;}
+.lg-badge.bad{background:#FEE2E2;color:#991B1B;}
+.lg-badge.good{background:#BBF7D0;color:#166534;}
+.lg-text{font-size:12.5px;line-height:1.6;}
+.lg-bad .lg-text{color:#7F1D1D;}
+.lg-good .lg-text{color:#14532D;}
+
+/* ── RECORDING ── */
+.rec-panel{background:linear-gradient(135deg,#1C1917,#292524);border-radius:12px;padding:18px 22px;margin-bottom:18px;display:flex;align-items:center;gap:18px;}
+.rec-dot{width:12px;height:12px;border-radius:50%;background:var(--g500);flex-shrink:0;transition:background .3s;}
+.rec-dot.on{background:var(--red);animation:blink 1.2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.rec-info{flex:1;}
+.rec-title{font-size:14px;font-weight:700;color:#fff;}
+.rec-sub{font-size:12px;color:rgba(255,255,255,.4);margin-top:2px;}
+.rec-timer{font-family:var(--mono);font-size:20px;font-weight:500;color:#fff;min-width:54px;text-align:center;}
+.rec-start{padding:9px 20px;border-radius:8px;font-size:13px;font-weight:700;border:none;font-family:var(--font);background:var(--red);color:#fff;cursor:pointer;transition:all .2s;}
+.rec-start:hover{background:#DC2626;}
+.rec-stop{padding:9px 20px;border-radius:8px;font-size:13px;font-weight:700;border:none;font-family:var(--font);background:var(--g200);color:var(--g700);cursor:pointer;transition:all .2s;}
+.rec-stop:hover{background:var(--g300);}
+.rec-transcript{background:#fff;border:1px solid var(--border);border-radius:9px;padding:14px;margin-bottom:18px;display:none;}
+.rec-transcript.on{display:block;}
+.rec-t-label{font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px;}
+.rec-t-text{font-size:13px;color:var(--g900);line-height:1.7;min-height:50px;white-space:pre-wrap;}
+.rec-analyze{margin-top:10px;padding:9px 18px;background:var(--orange);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);transition:background .2s;}
+.rec-analyze:hover{background:var(--orange-d);}
+
+/* ── EVAL ── */
+.eval-panel{background:#fff;border-radius:12px;border:1px solid var(--border);overflow:hidden;margin-bottom:14px;}
+.eval-hdr{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.eval-hdr-title{font-size:15px;font-weight:700;}
+.eval-ref{font-size:11px;padding:2px 9px;border-radius:20px;background:var(--orange-l);color:var(--orange-d);font-weight:600;}
+.eval-body{padding:22px;}
+.eval-cand{background:linear-gradient(135deg,#431407,#7C2D12);border-radius:9px;padding:12px 16px;color:#fff;margin-bottom:18px;}
+.eval-cand-name{font-size:16px;font-weight:700;}
+.eval-cand-meta{font-size:11px;opacity:.5;margin-top:2px;}
+.eval-circle{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;margin:0 auto 12px;}
+.eval-circle.S{background:#FEF3C7;color:#92400E;}
+.eval-circle.A{background:#D1FAE5;color:#065F46;}
+.eval-circle.Bp{background:#DBEAFE;color:#1E40AF;}
+.eval-circle.B{background:#F3F4F6;color:#374151;}
+.eval-circle.C{background:#FEE2E2;color:#991B1B;}
+.eval-score-lbl{text-align:center;font-size:13px;color:var(--g500);margin-bottom:18px;}
+.eval-items{display:flex;flex-direction:column;gap:9px;margin-bottom:18px;}
+.eval-item{display:flex;align-items:center;gap:10px;}
+.eval-item-lbl{font-size:13px;font-weight:600;color:var(--g700);width:130px;flex-shrink:0;}
+.eval-bar-wrap{flex:1;background:var(--g200);border-radius:4px;height:7px;}
+.eval-bar-fill{height:7px;border-radius:4px;background:var(--orange);transition:width .8s ease;}
+.eval-item-grade{font-size:12px;font-weight:700;width:30px;text-align:right;}
+.eval-summary{font-size:13px;color:var(--g700);line-height:1.7;margin-bottom:14px;}
+.eval-rec{background:var(--orange-l);border-radius:8px;padding:12px;margin-bottom:10px;}
+.eval-rec-title{font-size:12px;font-weight:700;color:var(--orange-d);margin-bottom:7px;display:flex;align-items:center;gap:5px;}
+.eval-rec-list{list-style:none;}
+.eval-rec-list li{font-size:13px;color:#7C2D12;padding:3px 0;display:flex;gap:7px;line-height:1.5;}
+.eval-rec-list li::before{content:"✦";color:var(--orange);flex-shrink:0;}
+.eval-check{background:#FEF2F2;border-radius:8px;padding:12px;}
+.eval-check-title{font-size:12px;font-weight:700;color:var(--red);margin-bottom:7px;}
+.eval-check-list{list-style:none;}
+.eval-check-list li{font-size:13px;color:#7F1D1D;padding:3px 0;display:flex;gap:7px;line-height:1.5;}
+.eval-check-list li::before{content:"△";color:var(--red);flex-shrink:0;}
+.eval-disc{font-size:11px;color:var(--g400);text-align:center;margin-top:14px;line-height:1.6;}
+.eval-empty{text-align:center;padding:56px 20px;}
+.eval-empty-icon{font-size:38px;margin-bottom:12px;}
+.eval-empty-text{font-size:14px;color:var(--g400);line-height:1.7;}
+
+/* ── ADMIN ── */
+.admin-lock{text-align:center;padding:72px 32px;}
+.al-icon{font-size:44px;margin-bottom:14px;}
+.al h2{font-size:19px;font-weight:700;margin-bottom:7px;}
+.al p{font-size:13px;color:var(--g400);margin-bottom:22px;}
+.al-input{padding:11px 14px;border:1.5px solid var(--g200);border-radius:8px;font-size:13px;font-family:inherit;width:220px;text-align:center;outline:none;}
+.al-input:focus{border-color:var(--orange);}
+.al-btn{padding:11px 22px;background:var(--orange);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;margin-left:8px;font-family:inherit;}
+.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.stat-card{background:#fff;border-radius:9px;border:1px solid var(--border);padding:16px 18px;}
+.stat-label{font-size:12px;color:var(--g400);font-weight:600;margin-bottom:5px;}
+.stat-val{font-size:24px;font-weight:800;}
+.stat-unit{font-size:13px;font-weight:400;color:var(--g400);}
+.admin-filter-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.filter-select{padding:7px 12px;border:1.5px solid var(--g200);border-radius:7px;font-size:13px;font-family:inherit;color:var(--g900);background:#fff;cursor:pointer;outline:none;}
+.filter-select:focus{border-color:var(--orange);}
+.admin-table-wrap{background:#fff;border-radius:12px;border:1px solid var(--border);overflow:hidden;}
+.admin-table{width:100%;border-collapse:collapse;}
+.admin-table th{padding:11px 14px;font-size:11px;font-weight:700;color:var(--g400);text-align:left;background:var(--g50);text-transform:uppercase;letter-spacing:.05em;}
+.admin-table td{padding:13px 14px;font-size:13px;border-top:1px solid var(--g200);}
+.admin-table tr:hover td{background:var(--g50);}
+.gpill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;}
+.gpill.S{background:#FEF3C7;color:#92400E;} .gpill.A{background:#D1FAE5;color:#065F46;}
+.gpill.Bp{background:#DBEAFE;color:#1E40AF;} .gpill.B{background:#F3F4F6;color:#374151;} .gpill.C{background:#FEE2E2;color:#991B1B;}
+
+/* ── NOTICE / MISC ── */
+.notice{background:var(--orange-l);border:1px solid var(--orange-p);border-left:3px solid var(--orange);border-radius:8px;padding:10px 14px;font-size:12.5px;color:var(--orange-d);margin-bottom:18px;line-height:1.6;}
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,.9);z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:16px;backdrop-filter:blur(6px);}
+.loading-overlay.show{display:flex;}
+.loading-spinner{width:42px;height:42px;border-radius:50%;border:3px solid var(--orange-p);border-top-color:var(--orange);animation:spin .75s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-title{font-size:16px;font-weight:700;}
+.loading-sub{font-size:13px;color:var(--g400);}
+.toast{position:fixed;bottom:22px;right:22px;z-index:300;background:var(--g900);color:#fff;padding:10px 18px;border-radius:9px;font-size:13px;font-weight:500;opacity:0;transform:translateY(7px);transition:all .25s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+.memo-area{width:100%;padding:12px 14px;border:1px solid var(--orange-p);border-radius:9px;font-size:13px;line-height:1.7;resize:vertical;min-height:80px;outline:none;font-family:var(--font);background:var(--orange-l);}
+.memo-area:focus{border-color:var(--orange);}
+.empty-state{text-align:center;padding:60px 20px;}
+.empty-icon{font-size:40px;margin-bottom:12px;}
+.empty-title{font-size:16px;font-weight:700;color:var(--g600);margin-bottom:5px;}
+.empty-desc{font-size:13px;color:var(--g400);}
+.section-title-row{display:flex;align-items:center;gap:8px;padding:14px 0 8px;font-size:13px;font-weight:700;color:var(--orange-d);}
+.section-title-line{flex:1;height:1px;background:var(--orange-p);}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.fadein{animation:fadeIn .3s ease forwards;}
+</style>
+</head>
+<body>
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-title" id="loadingTitle">AI가 분석 중입니다</div>
+  <div class="loading-sub" id="loadingSub">잠시만 기다려 주세요…</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="ll">
+    <div class="ll-inner">
+      <div class="ll-logo"><div class="ll-dot"></div><div class="ll-name">면접메이트</div><div class="ll-badge">대웅그룹</div></div>
+      <h1>더 나은 면접을<br>시작하세요</h1>
+      <div class="ll-sub">대웅그룹 임직원 전용 AI 면접 보조 도구</div>
+      <div class="ll-field"><label class="ll-label">사번</label><input class="ll-input" id="loginId" type="text" placeholder="사번 입력" maxlength="10"/></div>
+      <div class="ll-field"><label class="ll-label">비밀번호</label><input class="ll-input" id="loginPw" type="password" placeholder="••••••••"/></div>
+      <button class="ll-btn" onclick="doLogin()">로그인</button>
+      <div class="ll-err" id="loginErr"></div>
+    </div>
+  </div>
+  <div class="lr">
+    <div class="lr-bg"></div><div class="lr-glow"></div>
+    <div class="lr-inner">
+      <div class="lr-icon">🎯</div>
+      <div class="lr-title">면접 질문 퀄리티를<br><span>AI가 높여드립니다</span></div>
+      <div class="lr-desc">이력서 기반 맞춤 질문 생성부터 전체 녹음 분석, 핵심가치 FIT 평가까지</div>
+      <div class="lr-feat"><div class="lr-feat-dot"></div>직무·핵심가치·인적성 질문 자동 생성</div>
+      <div class="lr-feat"><div class="lr-feat-dot"></div>반드시 확인 + 꼬리질문 가이드 카드</div>
+      <div class="lr-feat"><div class="lr-feat-dot"></div>전체 면접 통합 녹음 & AI 답변 매핑</div>
+      <div class="lr-feat"><div class="lr-feat-dot"></div>인사팀 누적 데이터 관리 & CSV 다운로드</div>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="h-logo" onclick="showPage('input')"><div class="h-dot"></div><div class="h-name">면접메이트</div><span class="h-tag">by 대웅그룹</span></div>
+  <div class="h-right">
+    <div class="h-user" id="hUser"><div class="h-user-dot"></div><span id="hUserTxt"></span></div>
+    <button class="h-btn" onclick="clearAll()">초기화</button>
+    <button class="h-btn" id="logoutBtn" onclick="doLogout()" style="display:none">로그아웃</button>
+  </div>
+</header>
+
+<div class="app">
+  <nav class="sidebar">
+    <div class="sb-label">메뉴</div>
+    <div class="nav active" id="nav-input" onclick="showPage('input')"><span class="nav-ic">📋</span>이력서 입력</div>
+    <div class="nav" id="nav-result" onclick="showPage('result')"><span class="nav-ic">💬</span>질문 & 면접</div>
+    <div class="nav" id="nav-eval" onclick="showPage('eval')"><span class="nav-ic">📊</span>AI 평가 분석</div>
+    <hr class="sb-div">
+    <div class="nav" id="nav-admin" onclick="showPage('admin')"><span class="nav-ic">🗂️</span>면접 기록 관리</div>
+    <hr class="sb-div">
+    <div id="sbInfo" style="font-size:12px;color:var(--g300);padding:2px 6px;">이력서를 입력해주세요</div>
+  </nav>
+
+  <main class="content">
+
+    <!-- INPUT -->
+    <div class="page active" id="page-input">
+      <div class="step-header">
+        <div class="step-eye">Step 1</div>
+        <div class="step-title">후보자 정보 입력</div>
+        <div class="step-desc">JD와 이력서를 입력하면 AI가 직무·핵심가치·인적성 질문을 한 번에 생성합니다.</div>
+      </div>
+      <div class="step-flow">
+        <div class="step-item active" id="stepItem1"><div class="step-num">1</div>JD 입력</div>
+        <div class="step-arrow">›</div>
+        <div class="step-item" id="stepItem2"><div class="step-num">2</div>이력서 입력</div>
+        <div class="step-arrow">›</div>
+        <div class="step-item" id="stepItem3"><div class="step-num">3</div>인적성 (선택)</div>
+        <div class="step-arrow">›</div>
+        <div class="step-item" id="stepItem4"><div class="step-num">4</div>질문 생성</div>
+      </div>
+
+      <!-- STEP 1: JD -->
+      <div id="inputStep1">
+        <div class="input-card">
+          <div class="ic-head"><div class="ic-icon">📋</div><div class="ic-title">채용 공고 (JD)</div><span class="ic-badge req">필수</span></div>
+          <div class="ic-desc">직무 요구사항, 자격 요건이 포함될수록 더 정확한 질문이 생성됩니다.</div>
+          <textarea class="textarea" id="inputJD" rows="8" placeholder="채용 공고 내용을 붙여넣기 하세요."></textarea>
+        </div>
+        <div class="nav-btns">
+          <button class="btn btn-primary" onclick="goStep(2)">다음 → 이력서 입력</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: 이력서 -->
+      <div id="inputStep2" style="display:none">
+        <div class="input-card">
+          <div class="ic-head"><div class="ic-icon">📎</div><div class="ic-title">지원자 이력서</div><span class="ic-badge req">필수</span></div>
+          <div class="ic-desc">PDF 업로드 또는 텍스트 직접 붙여넣기가 가능합니다.</div>
+          <input type="file" id="resumeFile" accept=".pdf" style="display:none" onchange="handlePdf(event,'resume')"/>
+          <div class="upload-zone" onclick="document.getElementById('resumeFile').click()" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event,'resume')">
+            📄 <span id="resumeZoneTxt">PDF 클릭 업로드 또는 드래그</span>
+          </div>
+          <div id="resumeStatus" style="display:none"></div>
+          <div class="or-line">또는 텍스트로 직접 입력</div>
+          <textarea class="textarea" id="inputResume" rows="10" placeholder="이력서 내용을 붙여넣기 하세요."></textarea>
+        </div>
+        <div class="nav-btns">
+          <button class="btn btn-outline" onclick="goStep(1)">← 이전</button>
+          <button class="btn btn-primary" onclick="goStep(3)">다음 → 인적성 (선택)</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: 인적성 -->
+      <div id="inputStep3" style="display:none">
+        <div class="input-card">
+          <div class="ic-head"><div class="ic-icon">🧠</div><div class="ic-title">인적성검사 결과 (DWAT)</div><span class="ic-badge opt">선택</span></div>
+          <div class="ic-desc">입력하면 인적성 기반 추가 질문이 생성됩니다. 없으면 건너뛰어도 됩니다.</div>
+          <input type="file" id="dwatFile" accept=".pdf" style="display:none" onchange="handlePdf(event,'dwat')"/>
+          <div class="upload-zone" onclick="document.getElementById('dwatFile').click()" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event,'dwat')">
+            🧠 <span id="dwatZoneTxt">인적성 PDF 업로드</span>
+          </div>
+          <div id="dwatStatus" style="display:none"></div>
+          <div class="or-line">또는 텍스트로 직접 입력</div>
+          <textarea class="textarea" id="inputDwat" rows="6" placeholder="인적성검사 결과를 붙여넣기 하세요. (선택사항)"></textarea>
+        </div>
+        <div class="nav-btns">
+          <button class="btn btn-outline" onclick="goStep(2)">← 이전</button>
+          <button class="btn btn-primary" onclick="generateQuestions()" id="genBtn">
+            ✨ 면접 질문 생성하기
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="page" id="page-result">
+      <div class="step-header">
+        <div class="step-eye">Step 2</div>
+        <div class="step-title">질문 리스트 & 면접 진행</div>
+        <div class="step-desc">가이드 카드를 참고하며 면접을 진행하고, 전체 녹음 후 AI 분석을 실행하세요.</div>
+      </div>
+      <!-- 녹음 패널 -->
+      <div class="rec-panel">
+        <div class="rec-dot" id="recDot"></div>
+        <div class="rec-info"><div class="rec-title" id="recTitle">면접 전체 녹음</div><div class="rec-sub" id="recSub">버튼을 눌러 면접 전체를 한 번에 녹음하세요.</div></div>
+        <div class="rec-timer" id="recTimer">00:00</div>
+        <button class="rec-start" id="recBtn" onclick="toggleRec()">● 녹음 시작</button>
+      </div>
+      <div class="rec-transcript" id="recTranscript">
+        <div class="rec-t-label">🎙️ 녹음 내용</div>
+        <div class="rec-t-text" id="recTxt"></div>
+        <button class="rec-analyze" id="recAnalyzeBtn" onclick="analyzeRec()" style="display:none">🤖 AI 답변 분리 & 평가 분석</button>
+      </div>
+      <div id="resultContent">
+        <div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">아직 생성된 질문이 없어요</div><div class="empty-desc">이력서 입력 탭에서 정보를 입력하고 생성해주세요.</div></div>
+      </div>
+    </div>
+
+    <!-- EVAL -->
+    <div class="page" id="page-eval">
+      <div class="step-header">
+        <div class="step-eye">Step 3</div>
+        <div class="step-title">AI 평가 분석</div>
+        <div class="step-desc">면접 녹음 분석 결과입니다. 참고용으로 활용하세요.</div>
+      </div>
+      <div id="evalContent">
+        <div class="eval-empty"><div class="eval-empty-icon">🎙️</div><div class="eval-empty-text">면접 녹음 후 "AI 답변 분리 & 평가 분석" 버튼을 누르면<br>항목별 평가 등급과 추천 포인트가 표시됩니다.<br><br><span style="font-size:12px;color:var(--g300)">※ AI 분석은 참고용이며, 최종 평가 주체는 면접관입니다</span></div></div>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="page" id="page-admin">
+      <div class="step-header">
+        <div class="step-eye">관리</div>
+        <div class="step-title">면접 기록 관리</div>
+        <div class="step-desc">누적 면접 데이터를 조회하고 CSV로 내보낼 수 있습니다. (인사팀 전용)</div>
+      </div>
+      <div id="adminLock">
+        <div class="admin-lock al">
+          <div class="al-icon">🔐</div>
+          <h2>인사팀 전용 영역</h2>
+          <p>관리자 비밀번호를 입력하세요.</p>
+          <input type="password" class="al-input" id="adminPwInput" placeholder="관리자 비밀번호" onkeypress="if(event.key==='Enter')unlockAdmin()">
+          <button class="al-btn" onclick="unlockAdmin()">확인</button>
+          <div style="font-size:12px;color:var(--red);margin-top:10px;display:none" id="adminPwErr">비밀번호가 올바르지 않습니다.</div>
+        </div>
+      </div>
+      <div id="adminContent" style="display:none">
+        <div class="admin-stats" id="adminStats"></div>
+        <div class="admin-filter-row">
+          <div style="display:flex;gap:8px;">
+            <select class="filter-select" id="filterGrade" onchange="renderAdminTable()"><option value="">전체 등급</option><option>S</option><option>A</option><option>B+</option><option>B</option><option>C</option></select>
+            <select class="filter-select" id="filterRole" onchange="renderAdminTable()"><option value="">전체 직무</option></select>
+          </div>
+          <div style="display:flex;gap:7px;">
+            <button class="btn btn-outline" style="padding:7px 14px;font-size:12px;" onclick="exportCSV()">📥 CSV 다운로드</button>
+            <button class="btn btn-ghost" style="font-size:12px;" onclick="if(confirm('전체 기록을 삭제하시겠습니까?'))clearAllRecords()">🗑 전체 삭제</button>
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>면접일시</th><th>지원자</th><th>직무</th><th>경력</th><th>직무적합</th><th>조직문화</th><th>종합등급</th><th>면접관</th></tr></thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════
+const API_KEY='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';
+const PASSWORD='dwb1234';
+const ADMIN_PW='dwb_admin2024';
+const USERS={'test':{name:'테스트계정',dept:'테스트'},'3891101':{name:'이해정',dept:'원료센터 FDA실사TFT'},'3230609':{name:'김장호',dept:'안성센터'},'3151002':{name:'진성곤',dept:'대표이사'},'3250116':{name:'박상호',dept:'안성위수탁팀'},'3190903':{name:'오창옥',dept:'PNA사업부'},'3181140':{name:'이호명',dept:'세파QC팀'},'3210405':{name:'우동한',dept:'입찰전략팀'},'2500876':{name:'이지훈',dept:'영업기획팀'},'3171005':{name:'김현윤',dept:'병원부산지점'},'3220501':{name:'박정호',dept:'CNE영업지점'},'3190704':{name:'권우현',dept:'로컬사업부'},'3151018':{name:'유종훈',dept:'병원지방1사업부'},'3151019':{name:'박래호',dept:'병원서울2사업부'},'3160901':{name:'신정훈',dept:'병원경남지점'},'3030401':{name:'신인선',dept:'원료생산관리팀'},'3170703':{name:'박지훈',dept:'CNS지방영업본부'},'3151017':{name:'백정우',dept:'병원서울1사업부'},'3031202':{name:'강동훈',dept:'원료생산2팀'},'3241002':{name:'김윤철',dept:'세파생산팀'},'3230407':{name:'신익범',dept:'안성생산관리팀'},'3160903':{name:'안광동',dept:'병원경강지점'},'3160716':{name:'김광춘',dept:'안성생산팀'},'3151020':{name:'전상호',dept:'CNS서울영업본부'},'3160502':{name:'신지훈',dept:'병원지방3사업부'},'3240806':{name:'이호연',dept:'세파생산관리팀'},'3180109':{name:'유영기',dept:'마케팅본부'},'3170101':{name:'강대섭',dept:'병원지방2사업부'},'3070702':{name:'김대광',dept:'원료QC팀'},'3100301':{name:'진준선',dept:'서울사업부'},'3080301':{name:'김병구',dept:'원료QA팀'},'3080302':{name:'윤주돈',dept:'원료QA팀'},'3080303':{name:'박주남',dept:'바이오생산관리팀'},'3080305':{name:'이중근',dept:'원료생산1팀'},'3080306':{name:'이상호',dept:'원료생산1팀'},'3160902':{name:'유재인',dept:'병원경인지점'},'3220401':{name:'장훈',dept:'CNE영업지점'},'3091001':{name:'박상익',dept:'바이오QC팀'},'3100205':{name:'이응창',dept:'Network영업본부'},'3100303':{name:'이종무',dept:'지방사업부'},'3160102':{name:'이유경',dept:'디지털사업팀'},'3120103':{name:'박진우',dept:'소화기팀'},'3131107':{name:'한승헌',dept:'원료QC팀'},'3250301':{name:'윤종환',dept:'세파QA팀'},'3210101':{name:'김진수',dept:'바이오제품팀'},'3160401':{name:'변기홍',dept:'병원경강사업부'},'3160603':{name:'박세호',dept:'CNS팀'},'3160602':{name:'우성학',dept:'로컬지방지점'},'3160702':{name:'정윤미',dept:'경영지원본부'},'3160907':{name:'이지현',dept:'개발팀'},'3161001':{name:'강원주',dept:'병원호남지점'},'3181175':{name:'최철용',dept:'원료QC팀'},'3231001':{name:'이상민',dept:'세파센터'},'3191102':{name:'정대웅',dept:'안성QC팀'},'3200301':{name:'편도규',dept:'생산본부'},'3200401':{name:'고재호',dept:'PNA팀'},'3200406':{name:'손은희',dept:'안성QA팀'},'3200706':{name:'김영민',dept:'합성연구센터'},'3210304':{name:'홍중연',dept:'분석기획팀'},'3220509':{name:'신재환',dept:'원료사업팀'},'3220704':{name:'이준석',dept:'재경팀'},'3220901':{name:'홍준혁',dept:'로컬서울지점'},'3230505':{name:'강의수',dept:'CDMO팀'},'3230701':{name:'이호진',dept:'바이오센터'},'2500778':{name:'김병주',dept:'내분비팀'},'3240505':{name:'이우식',dept:'바이오QA팀'},'3240608':{name:'한희',dept:'바이오원액팀'},'3240903':{name:'한승희',dept:'순환기팀'},'3241105':{name:'김상필',dept:'MSAT팀'},'2500327':{name:'박남진',dept:'CDMO사업부'},'2500632':{name:'김민',dept:'개발본부'},'2500717':{name:'최민석',dept:'제제연구센터'},'2500721':{name:'유민영',dept:'제제연구팀'}};
+
+const CORE_VALUES=`대웅그룹 핵심가치:
+1. 자율적 실행: 성과 목표를 스스로 정의하고 주도적으로 실행
+2. 직원 성장 우선: 회사 이익보다 직원 성장을 우선
+3. 높은 목표 지향: 기존 방식으로 달성 불가능한 도전적 목표 설정
+4. 지속 피드백: 월별 피드백으로 개선점 추적
+4대 인재상: 학습(높은 목표에 도전하고 끊임없이 학습) / 소통(오픈마인드로 투명하게 소통) / 협력(WIN-WIN-WIN 마음으로 협력) / 실행(원칙을 세우고 끝까지 실행)`;
+
+// 법적 주의 가이드
+const LEGAL_GUIDE=[
+  {topic:'결혼·육아',bad:['결혼 계획이 있으신가요?','자녀가 있으신가요?','임신 계획이 있으신가요?'],good:['장기 근속 의향은 어떻게 되시나요?','향후 3~5년 커리어 계획을 말씀해주세요.']},
+  {topic:'나이·출신',bad:['나이가 어떻게 되세요?','어느 지역 출신이세요?','출신 학교가 어디예요?'],good:['이 직무에서 본인의 강점은 무엇인가요?','지금까지 쌓아온 경력 중 가장 자신 있는 부분은요?']},
+  {topic:'종교·정치',bad:['종교가 있으신가요?','어떤 정치적 성향을 갖고 계세요?'],good:['주말 근무나 야근이 필요할 때 어떻게 대응하시나요?','팀과의 협업 방식에 대해 말씀해주세요.']},
+  {topic:'신체·건강',bad:['건강 상태는 어떠세요?','키/몸무게가 어떻게 되세요?','지병이 있으신가요?'],good:['업무 강도가 높을 때 어떻게 컨디션을 관리하시나요?']},
+  {topic:'병역·가족',bad:['군 면제 사유가 무엇인가요?','부모님은 무슨 일 하세요?'],good:['팀워크가 중요한 상황에서 본인의 역할은 어떠했나요?']},
+];
+
+// 조직문화 고정 질문 (BARS 포함 — v3에서 가져옴, 핵심가치 FIT 태그 추가)
+const CULTURE_QUESTIONS=[
+  {section:'자율과 성장',value:'자율적 실행',qs:[
+    {q:'본인이 명확한 성과 목표 없이 일을 시작했을 때와, 스스로 목표를 정의하고 시작했을 때의 결과 차이를 경험한 적이 있나요?',points:['자기 성과에 대한 명확한 인식','주체적 목표 설정 능력','자율의 전제 조건(책임감) 이해'],followups:['그때 목표를 정의하지 않은 채로 시작한 이유는?','스스로 정의한 목표가 상사의 기대와 달랐던 경험이 있나요?'],levels:[{label:'탁월',score:'5.0',quote:'처음 ○○ 프로젝트를 맡았을 때 막연한 채로 시작했더니 핵심 KPI에 기여하지 못했습니다. 이후 ①성과지표 기여 방식 ②성공 기준 측정법 ③필요 역량과 협력자를 먼저 정의하는 습관을 들여 핵심 KPI ○○% 개선을 이뤘습니다.',trait:'실패 경험 학습 + 자기주도 목표 프레임 + 책임감'},{label:'보통',score:'3.0',quote:'막연하게 시작한 일은 결과가 좋지 않았고, 목표를 정하고 시작한 일은 잘되었습니다.',trait:'인식은 있으나 구체적 방법론 부재'},{label:'미흡',score:'1.0',quote:'보통 상사가 목표를 정해주시기 때문에 그 차이를 느낄 일이 별로 없었습니다.',trait:'수동적 태도 또는 자율을 자유로 혼동'}]},
+    {q:'자율적으로 일하다가 본인의 선택이 동료나 조직에 부정적 영향을 미친 경험이 있나요?',points:['자율의 한계 인식','자기 행동에 대한 책임감','공동체 의식'],followups:['그 사실을 먼저 인지했나요, 타인의 피드백으로 알게 됐나요?','그 경험이 일하는 방식에 어떤 변화를 만들었나요?'],levels:[{label:'탁월',score:'5.0',quote:'재택근무 비중을 높였던 시기 팀원들이 협업에 어려움을 겪었습니다. 동료 피드백 후 즉시 ①협업 시간대 출근 ②긴급 연락 채널 명확화 ③주간 일정 공유로 바꿨습니다.',trait:'피드백 수용 + 구체적 행동 변화 + 자율의 책임 측면 이해'},{label:'보통',score:'3.0',quote:'일정을 잘못 관리해서 동료들에게 부담을 줬고, 죄송하다고 하고 다음엔 더 신경 썼습니다.',trait:'경험은 있으나 구조적 개선 부재'},{label:'미흡',score:'1.0',quote:'저는 제 일을 잘하기 때문에 그런 적이 별로 없습니다.',trait:'자기 객관화 부재'}]},
+    {q:'기존 방식으로는 도저히 달성할 수 없는 목표를 설정하고 도전했던 경험을 말씀해주세요.',points:['스트레치 목표 설정 경험','변화·혁신 시도 의지'],followups:['목표가 높다고 판단한 근거는?','목표 미달 시 어떻게 자기 평가를 하시나요?'],levels:[{label:'탁월',score:'5.0',quote:'기존 방식으로 월 3천 건이던 사업을 월 2만 건 목표로 ①시장 확장 ②신규 PM 영입 ③파트너십 재설계를 했습니다. 시장 구조를 바꿔 1년 만에 MS 80% 1위를 확보했습니다.',trait:'구조적 접근 + 변화의 정도로 자기평가'},{label:'보통',score:'3.0',quote:'전년 대비 30% 성장이라는 어려운 목표를 열심히 노력해서 25%까지 달성했습니다.',trait:'목표 경험은 있으나 기존 방법 혁신 측면 약함'},{label:'미흡',score:'1.0',quote:'저는 달성 가능한 현실적인 목표를 세우는 편입니다.',trait:'스트레치 목표 회피적 태도'}]},
+  ]},
+  {section:'학습',value:'직원 성장 우선',qs:[
+    {q:'본인의 한계를 극복하기 위해 외부 전문가를 직접 만나 학습한 경험이 있나요?',points:['적극적 외부 학습 의지','학습→업무 접목→성과 연결'],followups:['어떻게 섭외하셨나요?','학습 내용을 조직에 공유하셨나요?'],levels:[{label:'탁월',score:'5.0',quote:'○○ 역량 부족 판단 후 해결 이슈 8개를 정리하고 업계 최고 3개 회사 실무자를 섭외해 미팅했습니다. 시사점 3가지를 본부 전체에 공유하고 파일럿 적용 후 ○○% 개선을 이뤘습니다.',trait:'사전 준비 + 적극적 섭외 + 학습-적용-공유 사이클'},{label:'보통',score:'3.0',quote:'학회에서 만난 전문가에게 조언을 구한 적이 있습니다. 좋은 통찰을 얻었습니다.',trait:'경험은 있으나 사전 준비와 조직 확산 부재'},{label:'미흡',score:'1.0',quote:'보통 책이나 인터넷 자료로 학습합니다. 외부 사람을 직접 만나기는 어렵잖아요.',trait:'적극적 학습 시도 부재'}]},
+    {q:'최근 스스로 부족하다고 느낀 역량은 무엇이며, 어떻게 보완했나요?',points:['메타인지 능력','자기성찰의 깊이','학습 실행력'],followups:['부족하다고 느낀 계기는?','학습 이후 실제로 변화된 부분은?'],levels:[{label:'탁월',score:'5.0',quote:'부서장 피드백으로 전략적 사고가 단기 시야에 머문다는 지적을 받고 MBA 전략 과목 청강, 케이스북 12주 스터디, 자사·경쟁사 IR 비교 분석 루틴을 만들었습니다. 6개월 후 3년 관점 제안이 가능해졌다는 피드백을 받았습니다.',trait:'구체적 계기 + 체계적 학습 계획 + 객관적 변화 측정'},{label:'보통',score:'3.0',quote:'데이터 분석이 부족해 엑셀 강의를 들었습니다. 이제 피벗테이블은 잘 씁니다.',trait:'부족함 인식은 있으나 일회성 학습'},{label:'미흡',score:'1.0',quote:'딱히 부족하다고 느낀 점은 없습니다.',trait:'자기인식 부재'}]},
+  ]},
+  {section:'소통',value:'지속 피드백',qs:[
+    {q:'여러 이해관계자가 충돌하는 상황에서 어떻게 조율하고 해결했나요?',points:['갈등의 본질 파악','균형 잡힌 중재','데이터·근거 기반 설득'],followups:['각 이해관계자의 진짜 우려사항은 어떻게 파악했나요?','감정이 개입됐을 때는 어떻게 관리했나요?'],levels:[{label:'탁월',score:'5.0',quote:'마케팅팀과 제품팀이 출시 시점을 두고 충돌했을 때 1:1 미팅으로 각 팀의 진짜 우려(마케팅: 경쟁사 동향, 제품팀: 클레임 리스크)를 파악하고, 양측 우려를 해소하는 안을 제안해 클레임율 ○○% 감소 결과를 냈습니다.',trait:'갈등 본질 파악 + 데이터 기반 중재 + 정량 성과'},{label:'보통',score:'3.0',quote:'의견 차이가 있을 때 서로 양보해서 중간 지점을 찾았습니다.',trait:'해결 경험은 있으나 구체성 부족'},{label:'미흡',score:'1.0',quote:'저는 갈등을 좋아하지 않아서 보통 양보하는 편입니다.',trait:'회피적 태도'}]},
+    {q:'상대방의 숨은 니즈를 파악해 성과를 낸 경험이 있나요?',points:['관찰력과 통찰력','청자 중심 사고'],followups:['그 니즈를 어떻게 파악했나요?','파악한 니즈 기반으로 구체적으로 어떤 행동을 했나요?'],levels:[{label:'탁월',score:'5.0',quote:'임원이 보고서마다 데이터 근거와 경쟁사를 반복 질문한다는 것을 파악하고, 이후 모든 보고서에 출처·벤치마크·민감도 분석을 기본 포함시켰습니다. 한 번에 의사결정이 나는 비율이 ○○%→○○%로 상승했습니다.',trait:'미세 시그널 포착 + 가설 수립 + 측정 가능한 성과'},{label:'보통',score:'3.0',quote:'고객과 자주 대화하면서 무엇을 원하는지 파악하려 노력했습니다.',trait:'방향은 맞으나 구체적 방법론 부재'},{label:'미흡',score:'1.0',quote:'보통 상대방이 직접 말씀해주시는 대로 따라갔습니다.',trait:'적극적 관찰·분석 부재'}]},
+  ]},
+  {section:'협력',value:'직원 성장 우선',qs:[
+    {q:'여러 이해관계자가 얽힌 프로젝트에서 협업을 원활히 이끌어낸 경험은?',points:['중재·조율 능력','이해관계 조율','본인의 역할 명확성'],followups:['갈등이나 충돌 상황은 어떻게 해결했나요?','본인의 구체적 기여는 무엇이었나요?'],levels:[{label:'탁월',score:'5.0',quote:'5개 부서 이해관계가 얽힌 프로젝트에서 ①이슈 로그 공개 운영 ②must/nice-to-have 우선순위 매트릭스 ③RACI 명문화로 2개월 앞당겨 완료했고, 부서 간 만족도 4.6/5.0을 기록했습니다.',trait:'협업 도구·방법론 + 정량 성과'},{label:'보통',score:'3.0',quote:'각 팀과 자주 미팅을 갖고 의견을 조율해서 프로젝트를 마무리했습니다.',trait:'노력은 보이나 방법론 구체성 부재'},{label:'미흡',score:'1.0',quote:'리더가 정해주는 대로 따랐습니다.',trait:'주체성 부재'}]},
+    {q:'본인과 성향이 매우 다른 동료와 협업한 경험을 말씀해주세요.',points:['성향 차이를 시너지로 전환','자기 객관화'],followups:['구체적으로 어떤 성향/의견 차이가 있었나요?','그 경험에서 얻은 교훈은?'],levels:[{label:'탁월',score:'5.0',quote:'저는 분석적, 동료는 직관적·빠른 실행 선호. 그의 빠른 가설 검증이 제가 못 본 시장 시그널을 잡아낸 것을 보고, 역할 분담(신속 탐색 vs 검증·확장)으로 신사업 1건을 6개월 만에 출시했습니다.',trait:'자기 객관화 + 강점 인정 + 시너지 창출'},{label:'보통',score:'3.0',quote:'성향이 다른 동료와 처음엔 힘들었지만 서로 이해하려 노력해서 잘 협업했습니다.',trait:'일반론적 답변'},{label:'미흡',score:'1.0',quote:'성향이 안 맞는 사람과는 가급적 일을 분리해서 했습니다.',trait:'회피 또는 일방적 태도'}]},
+  ]},
+  {section:'실행',value:'높은 목표 지향',qs:[
+    {q:'제한된 시간·자원 속에서 목표를 달성하기 위해 어떤 우선순위를 설정했나요?',points:['합리적 판단 기준','과감한 의사결정'],followups:['어떤 기준으로 우선순위를 정했나요?','가장 먼저 포기하거나 줄인 부분은?'],levels:[{label:'탁월',score:'5.0',quote:'3개월 프로젝트를 1.5개월에 끝내야 할 때 ICE 점수로 과제 16개를 평가해 상위 6개에 80% 리소스를 집중하고, 하위 4개는 과감히 폐기했습니다. 핵심 KPI ○○% 달성했습니다.',trait:'명확한 판단 프레임 + 과감한 의사결정 + 정량 성과'},{label:'보통',score:'3.0',quote:'중요한 것부터 먼저 처리했습니다.',trait:'개념은 있으나 판단 기준 모호'},{label:'미흡',score:'1.0',quote:'열심히 다 하려고 노력했습니다.',trait:'우선순위 판단 부재'}]},
+    {q:'목표 달성 과정에서 가장 큰 장애물은 무엇이었고 어떻게 극복했나요?',points:['장애 요인 본질 파악','적극적 문제 해결','자원 활용 능력'],followups:['장애물이 개인적 문제였나요, 조직·외부 요인이었나요?','극복을 위해 어떤 자원을 활용했나요?'],levels:[{label:'탁월',score:'5.0',quote:'신규 시스템 도입 시 현업 저항의 진짜 원인(KPI 미반영, 실패 책임 우려)을 파악하고 ①시스템 활용도 KPI 반영 ②챔피언 유저 5명 양성 ③초기 3개월 실패 면책 정책으로 6개월 만에 활용률 92% 달성했습니다.',trait:'표면 vs 본질 구분 + 시스템적 접근 + 정량 성과'},{label:'보통',score:'3.0',quote:'인력 부족이 가장 큰 장애물이었습니다. 야근하고 주변에 도움을 요청해서 극복했습니다.',trait:'극복 노력은 있으나 구조적 접근 부재'},{label:'미흡',score:'1.0',quote:'환경이 어려워서 실제로는 완수하지 못했습니다.',trait:'외부 탓'}]},
+  ]},
+];
+
+// ── STATE ──
+let STATE={name:'',job:'',level:'',questions:[],dwatQ:[],summaryTags:[],checkPoints:[],fitScores:{},mustCheck:[],answerMap:{}};
+let currentUser=null;
+let recRecognition=null;
+let recActive=false;
+let recSeconds=0;
+let recInterval=null;
+let recFinalText='';
+let adminUnlocked=false;
+if(typeof pdfjsLib!=='undefined')pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+// ── API ──
+async function callAPI(system,user){
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':API_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:4000,system,messages:[{role:'user',content:user}]})
+  });
+  if(!res.ok){const e=await res.json();throw new Error(e.error?.message||'API 오류');}
+  const data=await res.json();
+  return data.content[0].text.trim().replace(/```json\s*/gi,'').replace(/```\s*/g,'').trim();
+}
+
+// ── LOGIN ──
+function doLogin(){
+  const id=document.getElementById('loginId').value.trim();
+  const pw=document.getElementById('loginPw').value.trim();
+  const err=document.getElementById('loginErr');
+  if(!USERS[id]){err.textContent='등록되지 않은 사번입니다.';return;}
+  if(pw!==PASSWORD){err.textContent='비밀번호가 올바르지 않습니다.';return;}
+  currentUser={id,...USERS[id]};
+  sessionStorage.setItem('dw_user',JSON.stringify(currentUser));
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('hUser').style.display='flex';
+  document.getElementById('hUserTxt').textContent=currentUser.name+' · '+currentUser.dept;
+  document.getElementById('logoutBtn').style.display='inline-block';
+}
+function doLogout(){
+  sessionStorage.removeItem('dw_user');currentUser=null;
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginId').value='';document.getElementById('loginPw').value='';
+  document.getElementById('loginErr').textContent='';
+  document.getElementById('logoutBtn').style.display='none';
+  document.getElementById('hUser').style.display='none';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!document.getElementById('loginScreen').classList.contains('hidden'))doLogin();});
+
+// ── NAV ──
+function showPage(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav').forEach(i=>i.classList.remove('active'));
+  document.getElementById('page-'+n).classList.add('active');
+  document.getElementById('nav-'+n).classList.add('active');
+  if(n==='admin')renderAdminPage();
+}
+function showToast(msg,dur=2800){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),dur);}
+function showLoading(title,sub){document.getElementById('loadingTitle').textContent=title;document.getElementById('loadingSub').textContent=sub||'잠시만 기다려 주세요…';document.getElementById('loadingOverlay').classList.add('show');}
+function hideLoading(){document.getElementById('loadingOverlay').classList.remove('show');}
+
+// ── STEP 네비게이션 ──
+function goStep(n){
+  if(n===2&&document.getElementById('inputJD').value.trim().length<20){showToast('⚠️ 채용 공고(JD)를 입력해주세요.');return;}
+  if(n===4){generateQuestions();return;}
+  [1,2,3].forEach(i=>{
+    document.getElementById('inputStep'+i).style.display=i===n?'block':'none';
+    const si=document.getElementById('stepItem'+i);
+    si.classList.remove('active','done');
+    if(i<n)si.classList.add('done');
+    else if(i===n)si.classList.add('active');
+  });
+  document.getElementById('stepItem4').classList.remove('active','done');
+}
+
+// ── PDF ──
+function handleDrop(e,field){e.preventDefault();e.currentTarget.classList.remove('drag-over');const f=e.dataTransfer.files[0];if(f)processPdf(f,field);}
+function handlePdf(e,field){const f=e.target.files[0];if(f)processPdf(f,field);}
+async function processPdf(file,field){
+  if(!file.name.toLowerCase().endsWith('.pdf')){showPdfSt(field,'err','PDF 파일만 지원됩니다.');return;}
+  showPdfSt(field,'ing',`"${file.name}" 분석 중…`);
+  try{
+    const ab=await file.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data:ab}).promise;
+    let text='';
+    for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i);const c=await p.getTextContent();text+=c.items.map(x=>x.str).join(' ')+'\n';}
+    text=text.replace(/\s{3,}/g,'\n').replace(/ +/g,' ').trim();
+    if(text.length<20){showPdfSt(field,'err','텍스트 추출 실패');return;}
+    if(field==='resume'){document.getElementById('inputResume').value=text;document.getElementById('resumeZoneTxt').textContent=file.name+' ✓';}
+    else{document.getElementById('inputDwat').value=text;document.getElementById('dwatZoneTxt').textContent=file.name+' ✓';}
+    showPdfSt(field,'ok',`✓ ${file.name} (${pdf.numPages}페이지)`);
+  }catch(err){showPdfSt(field,'err','오류: '+err.message);}
+}
+function showPdfSt(field,type,msg){
+  const id=field==='resume'?'resumeStatus':'dwatStatus';
+  const el=document.getElementById(id);
+  el.style.display='block';el.className=type==='ok'?'pdf-ok':type==='err'?'pdf-err':'pdf-ing';
+  el.innerHTML=(type==='ok'?'✅ ':type==='err'?'❌ ':'⏳ ')+msg;
+}
+
+// ── GENERATE ──
+async function generateQuestions(){
+  const jd=document.getElementById('inputJD').value.trim();
+  const resume=document.getElementById('inputResume').value.trim();
+  const dwat=document.getElementById('inputDwat').value.trim();
+  if(jd.length<20){showToast('⚠️ JD를 입력해주세요.');return;}
+  if(resume.length<20){showToast('⚠️ 이력서를 입력해주세요.');return;}
+  showLoading('AI가 이력서를 분석하고 있습니다','직무 특성, 핵심가치 FIT, 용어를 파악하는 중…');
+  const sys=`당신은 대웅그룹 HR 면접 질문 생성 전문 보조 도구입니다.
+${CORE_VALUES}
+절대 금지 표현: '적합한 인재','부적합','합격 추천','탈락 권고'
+반드시 사용: '추가 확인 필요','검증 질문','확인 포인트'
+문자열 안 큰따옴표 절대 금지. 순수 JSON만 출력(마크다운 없이).`;
+
+  const usr=`[JD]\n${jd}\n\n[이력서]\n${resume}${dwat.length>10?'\n\n[인적성]\n'+dwat:''}\n\n아래 JSON으로 응답하세요:
+{
+  "name":"지원자명",
+  "job":"지원직무",
+  "level":"신입|주니어|미드|시니어",
+  "summaryTags":["태그1","태그2","태그3","태그4"],
+  "mustCheck":["반드시확인1(이유포함)","반드시확인2","반드시확인3"],
+  "fitScores":{
+    "자율적실행":{"score":75,"comment":"근거한줄"},
+    "직원성장우선":{"score":60,"comment":"근거한줄"},
+    "높은목표지향":{"score":80,"comment":"근거한줄"},
+    "지속피드백":{"score":70,"comment":"근거한줄"}
+  },
+  "questions":[
+    {
+      "cat":"career|perf|skill|risk",
+      "q":"면접질문",
+      "intent":"질문의도",
+      "checkpoints":["답변시확인포인트1","포인트2"],
+      "followups":["꼬리질문1","꼬리질문2"]
+    }
+  ]${dwat.length>10?',\n  "dwat_questions":[{"q":"질문","source":"강점검증|약점검증","intent":"의도","checkpoints":["포인트"]}]':''}
+}
+questions 8~10개. cat 배분: career 2~3, perf 2, skill 2~3, risk 1~2.
+`;
+
+  try{
+    let text=await callAPI(sys,usr);
+    const s=text.indexOf('{'),e=text.lastIndexOf('}');
+    if(s===-1||e===-1)throw new Error('JSON 파싱 실패');
+    let parsed;
+    try{parsed=JSON.parse(text.slice(s,e+1));}
+    catch{parsed=JSON.parse(text.slice(s,e+1).replace(/[\r\n\t]/g,' '));}
+    STATE.name=parsed.name||'지원자';STATE.job=parsed.job||'';STATE.level=parsed.level||'';
+    STATE.summaryTags=parsed.summaryTags||[];STATE.mustCheck=parsed.mustCheck||[];
+    STATE.fitScores=parsed.fitScores||{};STATE.questions=parsed.questions||[];
+    STATE.dwatQ=parsed.dwat_questions||[];STATE.answerMap={};
+    hideLoading();
+    renderResultPage();
+    document.getElementById('sbInfo').innerHTML=`<div class="sb-session"><div class="sb-session-name">${STATE.name}</div><div class="sb-session-meta">${STATE.job}<br>${STATE.level}</div></div>`;
+    showPage('result');
+    showToast(`✅ ${STATE.questions.length}개 질문 생성 완료!`);
+    document.getElementById('evalContent').innerHTML='<div class="eval-empty"><div class="eval-empty-icon">🎙️</div><div class="eval-empty-text">면접 녹음 후 분석 버튼을 눌러주세요.</div></div>';
+    recFinalText='';
+    document.getElementById('recTranscript').classList.remove('on');
+    document.getElementById('recTxt').textContent='';
+    document.getElementById('recAnalyzeBtn').style.display='none';
+    document.getElementById('recTimer').textContent='00:00';
+  }catch(e){hideLoading();console.error(e);showToast('❌ 질문 생성 오류: '+e.message);}
+}
+
+// ── RENDER RESULT ──
+function renderResultPage(){
+  const qs=STATE.questions;
+  const catMeta={career:{label:'경력검증',cls:'qtag-career'},perf:{label:'성과검증',cls:'qtag-perf'},skill:{label:'직무역량',cls:'qtag-skill'},risk:{label:'리스크확인',cls:'qtag-risk'}};
+
+  // 핵심가치 FIT 게이지
+  function fitGradeHtml(score){
+    const cls=score>=75?'high':score>=55?'mid':'low';
+    const label=score>=75?'FIT 높음':score>=55?'확인 필요':'리스크';
+    return `<div class="fit-bar-wrap"><div class="fit-bar ${cls}" style="width:${score}%"></div></div><div class="fit-grade ${cls}">${label} (${score}점)</div>`;
+  }
+  const fitEntries=Object.entries(STATE.fitScores);
+
+  let html='';
+
+  // ── 브리핑 카드 ──
+  html+=`<div class="briefing-card fadein">
+    <div class="bc-deco"></div><div class="bc-deco"></div>
+    <div class="bc-inner">
+      <div class="bc-top">
+        <div><div class="bc-name">${STATE.name}</div><div class="bc-meta">${STATE.job} · ${STATE.level} · 총 ${qs.length}개 질문</div></div>
+        <div class="bc-tags">${STATE.summaryTags.map(t=>`<span class="bc-tag">${t}</span>`).join('')}</div>
+      </div>
+      ${fitEntries.length?`<div style="font-size:11px;color:rgba(255,255,255,.35);margin-bottom:8px;">📄 이력서 기반 예측 — 면접 전 참고용 (실제 면접 답변과 다를 수 있음)</div><div class="fit-grid">${fitEntries.map(([k,v])=>`<div class="fit-item"><div class="fit-label">${k}</div>${fitGradeHtml(v.score)}<div style="font-size:11px;opacity:.5;margin-top:3px;">${v.comment||''}</div></div>`).join('')}</div>`:''}
+      <div class="must-block">
+        <div class="must-label">🔴 반드시 확인할 것</div>
+        ${STATE.mustCheck.map((m,i)=>`<div class="must-item"><div class="must-num">${i+1}</div><span>${m}</span></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+
+  // ── 툴바 ──
+  html+=`<div class="result-toolbar fadein">
+    <div class="rt-left"><span style="font-size:13px;font-weight:600;color:var(--g500)">총 ${qs.length}개 질문</span><button class="btn btn-ghost" onclick="expandAll()">모두 펼치기</button><button class="btn btn-ghost" onclick="collapseAll()">모두 접기</button></div>
+    <div class="rt-right"><button class="btn btn-outline" style="padding:7px 14px;font-size:12px;" onclick="copyAll()">전체 복사</button><button class="btn btn-outline" style="padding:7px 14px;font-size:12px;" onclick="saveRecord()">💾 기록 저장</button></div>
+  </div>`;
+
+  // ── 탭 ──
+  const hasDwat=STATE.dwatQ&&STATE.dwatQ.length>0;
+  html+=`<div class="stabs fadein">
+    <button class="stab active" id="stab-job" onclick="switchTab('job')">🔬 직무 전문성 <span style="font-size:10px;background:var(--g200);color:var(--g600);padding:1px 6px;border-radius:20px;margin-left:3px;">${qs.length}</span></button>
+    <button class="stab" id="stab-culture" onclick="switchTab('culture')">🎯 핵심가치 검증</button>
+    ${hasDwat?`<button class="stab" id="stab-dwat" onclick="switchTab('dwat')">🧠 인적성 <span style="font-size:10px;background:var(--g200);color:var(--g600);padding:1px 6px;border-radius:20px;margin-left:3px;">${STATE.dwatQ.length}</span></button>`:''}
+    <button class="stab" id="stab-legal" onclick="switchTab('legal')">⚖️ 면접 주의사항</button>
+  </div>`;
+
+  // ── 직무 질문 탭 ──
+  html+=`<div class="tab-content active" id="tabcontent-job">`;
+  qs.forEach((q,i)=>{
+    const cat=catMeta[q.cat]||{label:q.cat,cls:'qtag-skill'};
+    const safeQ=(q.q||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+    const cpHtml=(q.checkpoints&&q.checkpoints.length)?`<ul>${q.checkpoints.map(c=>`<li>${c}</li>`).join('')}</ul>`:'—';
+    const fuHtml=(q.followups&&q.followups.length)?q.followups.map(f=>`<div style="font-size:12.5px;color:var(--g500);padding:4px 0;border-top:1px solid var(--g100);display:flex;gap:7px;"><span style="color:var(--orange);font-weight:700;">↳</span>${f}</div>`).join(''):'—';
+    html+=`<div class="qcard fadein" id="qcard-${i}">
+      <div class="qcard-head" onclick="toggleQ(${i})">
+        <div class="qcard-left"><span class="qnum">Q${i+1}</span><div><div class="qtxt">${q.q}</div><div class="qtags"><span class="qtag ${cat.cls}">${cat.label}</span></div></div></div>
+        <div class="qcard-actions"><button class="copy-btn" onclick="event.stopPropagation();copyText('${safeQ}',this)">복사</button><div class="exp-btn" id="expicon-${i}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div></div>
+      </div>
+      <div class="qcard-body" id="qbody-${i}">
+        <div class="guide-grid">
+          <div class="guide-cell"><div class="guide-label"><span class="guide-label-icon">✅</span>반드시 확인</div><div class="guide-value">${cpHtml}</div></div>
+          <div class="guide-cell"><div class="guide-label"><span class="guide-label-icon">🎯</span>질문 의도</div><div class="guide-value">${q.intent||'—'}</div></div>
+          <div class="guide-cell full"><div class="guide-label"><span class="guide-label-icon">💬</span>꼬리질문</div>${fuHtml}</div>
+        </div>
+        <div class="ans-box" id="ans-${i}"><div class="ans-label">📝 AI 매핑 답변</div><div class="ans-text ans-empty">녹음 후 AI가 자동으로 매핑합니다</div></div>
+      </div>
+    </div>`;
+  });
+  html+=`</div>`;
+
+  // ── 핵심가치 검증 탭 ──
+  html+=`<div class="tab-content" id="tabcontent-culture"><div class="notice">핵심가치 검증 질문은 <strong>모든 지원자에게 동일하게 적용</strong>되는 공통 질문입니다.</div>`;
+  CULTURE_QUESTIONS.forEach((sec,si)=>{
+    html+=`<div class="section-title-row"><span>${sec.section}</span><span style="font-size:11px;font-weight:600;background:var(--orange-l);color:var(--orange-d);padding:2px 8px;border-radius:20px;">핵심가치: ${sec.value}</span><div class="section-title-line"></div></div>`;
+    sec.qs.forEach((qItem,qi)=>{
+      const cid=`cv-${si}-${qi}`;
+      const safeQ=qItem.q.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+      const barsHtml=qItem.levels?`<div class="bars-wrap"><div class="bars-title">수준별 답변 기준 (BARS)</div>${qItem.levels.map(lv=>{const cls=lv.label==='탁월'?'bars-high':lv.label==='보통'?'bars-mid':'bars-low';return `<div class="bars-item ${cls}"><div class="bars-head"><span class="bars-label">${lv.label}</span><span class="bars-score">${lv.score}</span></div><div class="bars-body"><div class="bars-quote">${lv.quote}</div><div class="bars-trait"><span style="font-size:10px;text-transform:uppercase;color:var(--g300);margin-right:5px;">특성</span>${lv.trait}</div></div></div>`;}).join('')}</div>`:'';
+      html+=`<div class="qcard" id="cvcard-${cid}">
+        <div class="qcard-head" onclick="toggleCV('${cid}')">
+          <div class="qcard-left"><span class="qnum">${qi+1}</span><div><div class="qtxt">${qItem.q}</div><div class="qtags"><span class="qtag qtag-culture">핵심가치</span><span class="qtag qtag-skill">공통질문</span></div></div></div>
+          <div class="qcard-actions"><button class="copy-btn" onclick="event.stopPropagation();copyText('${safeQ}',this)">복사</button><div class="exp-btn" id="cvicon-${cid}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div></div>
+        </div>
+        <div class="qcard-body" id="cvbody-${cid}">
+          <div class="guide-grid">
+            <div class="guide-cell"><div class="guide-label"><span class="guide-label-icon">✅</span>평가 포인트</div><div class="guide-value"><ul>${qItem.points.map(p=>`<li>${p}</li>`).join('')}</ul></div></div>
+            <div class="guide-cell"><div class="guide-label"><span class="guide-label-icon">💬</span>꼬리질문</div><div class="guide-value"><ul>${qItem.followups.map(f=>`<li>${f}</li>`).join('')}</ul></div></div>
+          </div>
+          ${barsHtml}
+        </div>
+      </div>`;
+    });
+  });
+  html+=`</div>`;
+
+  // ── 인적성 탭 ──
+  if(hasDwat){
+    html+=`<div class="tab-content" id="tabcontent-dwat">`;
+    STATE.dwatQ.forEach((q,i)=>{
+      const safeQ=(q.q||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+      html+=`<div class="qcard fadein">
+        <div class="qcard-head" onclick="toggleDwat(${i})">
+          <div class="qcard-left"><span class="qnum">D${i+1}</span><div><div class="qtxt">${q.q}</div><div class="qtags"><span class="qtag qtag-dwat">${q.source||'인적성'}</span></div></div></div>
+          <div class="qcard-actions"><button class="copy-btn" onclick="event.stopPropagation();copyText('${safeQ}',this)">복사</button><div class="exp-btn" id="dwaticon-${i}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div></div>
+        </div>
+        <div class="qcard-body" id="dwatbody-${i}">
+          <div class="guide-grid">
+            <div class="guide-cell"><div class="guide-label"><span class="guide-label-icon">🎯</span>질문 의도</div><div class="guide-value">${q.intent||'—'}</div></div>
+            <div class="guide-cell"><div class="guide-label"><span class="guide-label-icon">✅</span>확인 포인트</div><div class="guide-value"><ul>${(q.checkpoints||[]).map(p=>`<li>${p}</li>`).join('')}</ul></div></div>
+          </div>
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+
+  // ── 면접 주의사항 탭 ──
+  html+=`<div class="tab-content" id="tabcontent-legal">
+    <div class="notice">면접 중 아래 주제는 <strong>법적으로 질문이 금지</strong>될 수 있습니다. 대체 표현을 활용하세요.</div>`;
+  LEGAL_GUIDE.forEach(g=>{
+    html+=`<div class="legal-guide-card"><div class="lg-title">🚫 ${g.topic}</div>
+      <div class="lg-row">
+        <div class="lg-bad"><span class="lg-badge bad">금지 표현</span>${g.bad.map(b=>`<div class="lg-text">• ${b}</div>`).join('')}</div>
+        <div class="lg-good"><span class="lg-badge good">대체 표현</span>${g.good.map(b=>`<div class="lg-text">• ${b}</div>`).join('')}</div>
+      </div>
+    </div>`;
+  });
+  html+=`</div>`;
+
+  // ── 메모 ──
+  html+=`<div style="margin-top:20px;" class="fadein"><div style="font-size:13px;font-weight:700;color:var(--g600);margin-bottom:8px;">📝 면접관 메모</div><textarea class="memo-area" id="memoArea" placeholder="면접 중 메모를 자유롭게 기입하세요." oninput="saveMemo()"></textarea></div>`;
+
+  document.getElementById('resultContent').innerHTML=html;
+  const saved=localStorage.getItem('dw_memo');if(saved){const m=document.getElementById('memoArea');if(m)m.value=saved;}
+}
+
+// ── RECORDING ──
+let recRetryCount=0;
+function toggleRec(){
+  if(!STATE.questions||STATE.questions.length===0){showToast('⚠️ 먼저 면접 질문을 생성해주세요.');return;}
+  if(recActive)stopRec();else startRec();
+}
+function createRec(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const r=new SR();
+  r.lang='ko-KR';r.continuous=true;r.interimResults=true;
+  r.onresult=e=>{
+    recRetryCount=0;let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal)recFinalText+=e.results[i][0].transcript+' ';
+      else interim+=e.results[i][0].transcript;
+    }
+    const el=document.getElementById('recTxt');if(el)el.textContent=recFinalText+interim;
+  };
+  r.onend=()=>{
+    if(recActive&&recRecognition===r){
+      setTimeout(()=>{if(recActive){try{recRecognition=createRec();recRecognition.start();}catch(e){console.warn(e);}}},300);
+    }
+  };
+  r.onerror=e=>{
+    if(e.error==='not-allowed'){showToast('⚠️ 마이크 권한을 허용해주세요.');stopRec();return;}
+    if(e.error==='network'){const s=document.getElementById('recSub');if(s)s.textContent='네트워크 오류 — 자동 재연결 중...';}
+  };
+  return r;
+}
+function startRec(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){showToast('⚠️ 크롬 브라우저에서만 녹음이 지원됩니다.');return;}
+  recFinalText='';recRetryCount=0;
+  document.getElementById('recTranscript').classList.add('on');
+  document.getElementById('recTxt').textContent='';
+  document.getElementById('recAnalyzeBtn').style.display='none';
+  try{
+    recRecognition=createRec();recRecognition.start();recActive=true;recSeconds=0;
+    clearInterval(recInterval);
+    document.getElementById('recDot').classList.add('on');
+    document.getElementById('recBtn').className='rec-stop';document.getElementById('recBtn').textContent='■ 녹음 종료';
+    document.getElementById('recTitle').textContent='🔴 녹음 중…';
+    document.getElementById('recSub').textContent='면접이 진행되는 동안 녹음이 계속됩니다.';
+    recInterval=setInterval(()=>{recSeconds++;const m=String(Math.floor(recSeconds/60)).padStart(2,'0');const s=String(recSeconds%60).padStart(2,'0');const el=document.getElementById('recTimer');if(el)el.textContent=m+':'+s;},1000);
+  }catch(e){showToast('⚠️ 녹음 시작 실패: '+e.message);recActive=false;}
+}
+function stopRec(){
+  recActive=false;clearInterval(recInterval);
+  if(recRecognition){try{recRecognition.onend=null;recRecognition.onerror=null;recRecognition.stop();}catch(e){}recRecognition=null;}
+  const d=document.getElementById('recDot');if(d)d.classList.remove('on');
+  const b=document.getElementById('recBtn');if(b){b.className='rec-start';b.textContent='● 다시 녹음';}
+  const t=document.getElementById('recTitle');if(t)t.textContent='녹음 완료';
+  const s=document.getElementById('recSub');if(s)s.textContent='아래 버튼을 눌러 AI 답변 분리 및 평가 분석을 시작하세요.';
+  if(recFinalText.trim()){const ab=document.getElementById('recAnalyzeBtn');if(ab)ab.style.display='inline-block';}
+  else showToast('녹음된 내용이 없습니다.');
+}
+
+// ── ANALYZE ──
+async function analyzeRec(){
+  const trimmed=recFinalText.trim();
+  if(!trimmed){showToast('녹음 내용이 없습니다.');return;}
+
+  // 녹음 품질 검증 — 200자 미만이면 분석 차단
+  const MIN_CHARS=200;
+  if(trimmed.length<MIN_CHARS){
+    hideLoading();
+    document.getElementById('evalContent').innerHTML=`
+      <div class="eval-empty">
+        <div class="eval-empty-icon">⚠️</div>
+        <div class="eval-empty-text" style="color:#B45309;">
+          <strong>녹음 내용이 너무 짧아 분석할 수 없습니다.</strong><br><br>
+          현재 인식된 텍스트: <strong>${trimmed.length}자</strong> (최소 ${MIN_CHARS}자 필요)<br><br>
+          마이크가 제대로 작동하는지 확인하고 다시 녹음해주세요.<br>
+          <span style="font-size:12px;color:var(--g400);">크롬 브라우저 사용 / 마이크 권한 허용 / 조용한 환경 권장</span>
+        </div>
+      </div>`;
+    showPage('eval');
+    showToast('⚠️ 녹음이 너무 짧습니다. 다시 녹음해주세요.');
+    return;
+  }
+
+  showLoading('AI가 면접 내용을 분석하고 있습니다','답변을 질문별로 분리하고 평가 중…');
+  const recLen=trimmed.length;
+  const recQuality=recLen>=1000?'충분':recLen>=400?'보통':'부족';
+  const qList=STATE.questions.map((q,i)=>`Q${i+1}: ${q.q}`).join('\n');
+  const sys=`당신은 대웅그룹 HR 면접 분석 전문가입니다.
+${CORE_VALUES}
+절대 금지: 합격, 불합격, 추천, 탈락, 부적합
+반드시 사용: 추가 확인 필요, 검증 질문, 확인 포인트
+문자열 안 큰따옴표 금지. 순수 JSON만 출력.
+중요: 녹음 텍스트에 없는 내용으로 점수를 추정하거나 채우지 마세요. 녹음 내용에 근거가 없으면 반드시 낮은 점수와 '확인 필요' 표기를 하세요.`;
+  const usr=`[지원자] ${STATE.name} / ${STATE.job} / ${STATE.level}
+[녹음 품질] ${recQuality} (${recLen}자 인식됨)
+[질문 목록]\n${qList}
+[면접 전체 녹음]\n${trimmed}
+
+녹음 텍스트에 명확한 답변이 없는 질문은 matched:false, answer:'녹음에서 확인되지 않음'으로 표시하세요.
+녹음 품질이 낮으면 점수를 낮게 책정하고 summary에 '녹음 품질로 인해 일부 항목 평가가 제한되었습니다'를 반드시 포함하세요.
+
+아래 JSON으로 응답:
+{"answers":[{"qIndex":0,"answer":"Q1 답변 요약 또는 '녹음에서 확인되지 않음'","matched":true}],"evaluation":{"job_fit":{"score":75,"grade":"A","label":"직무 적합성"},"culture_fit":{"score":68,"grade":"B+","label":"조직문화 적합성"},"learning":{"score":80,"grade":"A","label":"학습"},"communication":{"score":72,"grade":"B+","label":"소통"},"cooperation":{"score":70,"grade":"B+","label":"협력"},"execution":{"score":65,"grade":"B","label":"실행"},"overall_grade":"A","overall_score":72},"rec_chars":${recLen},"recommend_points":["추천포인트1","추천포인트2"],"check_points":["확인필요1","확인필요2"],"summary":"전반적 면접 요약 2-3문장"}
+등급: S(90+), A(80-89), B+(70-79), B(60-69), C(60미만)`;
+  try{
+    let text=await callAPI(sys,usr);
+    const s=text.indexOf('{'),e=text.lastIndexOf('}');
+    if(s===-1||e===-1)throw new Error('파싱 실패');
+    const analysis=JSON.parse(text.slice(s,e+1));
+    analysis._recLen=recLen;
+    analysis._recQuality=recQuality;
+    (analysis.answers||[]).forEach(a=>{
+      const el=document.getElementById('ans-'+a.qIndex);
+      if(el&&a.answer){el.innerHTML=`<div class="ans-label">📝 AI 매핑 답변</div><div class="ans-text">${a.answer}</div>`;if(a.matched){document.getElementById('qbody-'+a.qIndex)?.classList.add('open');document.getElementById('expicon-'+a.qIndex).innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>';}}
+      STATE.answerMap[a.qIndex]=a.answer;
+    });
+    renderEvalPanel(analysis);saveToAdmin(analysis);hideLoading();showPage('eval');showToast('✅ AI 분석 완료!');
+  }catch(e){hideLoading();console.error(e);showToast('❌ 분석 오류: '+e.message);}
+}
+
+// ── EVAL ──
+function renderEvalPanel(analysis){
+  const ev=analysis.evaluation;
+  // 녹음 품질 배지 표시
+  const recLen=analysis._recLen||0;
+  const recQ=analysis._recQuality||'';
+  const qBadge=document.getElementById('recQualityBadge');
+  if(qBadge){
+    const qColor=recQ==='충분'?'#166534':recQ==='보통'?'#B45309':'#991B1B';
+    const qBg=recQ==='충분'?'#F0FDF4':recQ==='보통'?'#FFFBEB':'#FEF2F2';
+    qBadge.innerHTML=`<span style="font-size:11px;font-weight:700;background:${qBg};color:${qColor};padding:2px 9px;border-radius:20px;">🎙️ 녹음 ${recLen}자 · 품질 ${recQ}</span>`;
+  }
+  const gc=g=>g==='B+'?'Bp':g;
+  const gColor={S:'#92400E',A:'#065F46','B+':'#1E40AF',B:'#374151',C:'#991B1B'};
+  const items=[ev.job_fit,ev.culture_fit,ev.learning,ev.communication,ev.cooperation,ev.execution];
+  document.getElementById('evalContent').innerHTML=`
+    <div class="eval-panel fadein">
+      <div class="eval-hdr"><div class="eval-hdr-title">📊 AI 면접 분석 결과</div><div style="display:flex;align-items:center;gap:6px;"><span id="recQualityBadge"></span><span class="eval-ref">참고용 · 최종 평가는 면접관이 결정</span></div></div>
+      <div class="eval-body">
+        <div class="eval-cand"><div class="eval-cand-name">${STATE.name}</div><div class="eval-cand-meta">${STATE.job} · ${STATE.level}</div></div>
+        <div class="eval-circle ${gc(ev.overall_grade)}">${ev.overall_grade}</div>
+        <div class="eval-score-lbl">${ev.overall_score}점 / 100점</div>
+        <div class="eval-items">${items.map(item=>`<div class="eval-item"><div class="eval-item-lbl">${item.label}</div><div class="eval-bar-wrap"><div class="eval-bar-fill" style="width:${item.score}%"></div></div><div class="eval-item-grade" style="color:${gColor[item.grade]||'#374151'}">${item.grade}</div></div>`).join('')}</div>
+        <div class="eval-summary">${analysis.summary||''}</div>
+        <div class="eval-rec"><div class="eval-rec-title">✦ 추천 포인트</div><ul class="eval-rec-list">${(analysis.recommend_points||[]).map(p=>`<li>${p}</li>`).join('')}</ul></div>
+        <div class="eval-check"><div class="eval-check-title">△ 추가 확인 필요</div><ul class="eval-check-list">${(analysis.check_points||[]).map(p=>`<li>${p}</li>`).join('')}</ul></div>
+        <div class="eval-disc">이 분석은 AI 보조 도구가 생성한 참고 자료입니다.<br>실제 채용 결정은 면접관과 HR의 종합적 판단에 따릅니다.</div>
+      </div>
+    </div>`;
+}
+
+// ── ADMIN ──
+function saveToAdmin(analysis){
+  const ev=analysis.evaluation;
+  const records=JSON.parse(localStorage.getItem('dw_records')||'[]');
+  records.push({id:Date.now(),datetime:new Date().toLocaleString('ko-KR'),candidateName:STATE.name,candidateRole:STATE.job,candidateLevel:STATE.level,jobFitGrade:ev.job_fit.grade,jobFitScore:ev.job_fit.score,cultureFitGrade:ev.culture_fit.grade,cultureFitScore:ev.culture_fit.score,overallGrade:ev.overall_grade,overallScore:ev.overall_score,interviewer:currentUser?currentUser.name:'—',summary:analysis.summary,recommendPoints:(analysis.recommend_points||[]).join(' | '),checkPoints:(analysis.check_points||[]).join(' | ')});
+  localStorage.setItem('dw_records',JSON.stringify(records));
+}
+function getRecords(){return JSON.parse(localStorage.getItem('dw_records')||'[]');}
+function unlockAdmin(){
+  const pw=document.getElementById('adminPwInput').value;
+  if(pw===ADMIN_PW){adminUnlocked=true;document.getElementById('adminLock').style.display='none';document.getElementById('adminContent').style.display='block';renderAdminStats();renderAdminTable();}
+  else document.getElementById('adminPwErr').style.display='block';
+}
+function renderAdminPage(){if(!adminUnlocked)return;renderAdminStats();renderAdminTable();}
+function renderAdminStats(){
+  const records=getRecords();const total=records.length;
+  const avg=total?Math.round(records.reduce((s,r)=>s+r.overallScore,0)/total):0;
+  const sa=records.filter(r=>['S','A'].includes(r.overallGrade)).length;
+  const thisM=records.filter(r=>new Date(r.datetime.replace(/\./g,'/')).getMonth()===new Date().getMonth()).length;
+  document.getElementById('adminStats').innerHTML=`<div class="stat-card"><div class="stat-label">전체 면접</div><div class="stat-val">${total}<span class="stat-unit"> 건</span></div></div><div class="stat-card"><div class="stat-label">평균 점수</div><div class="stat-val">${avg}<span class="stat-unit"> 점</span></div></div><div class="stat-card"><div class="stat-label">S/A 비율</div><div class="stat-val">${total?Math.round(sa/total*100):0}<span class="stat-unit"> %</span></div></div><div class="stat-card"><div class="stat-label">이번 달</div><div class="stat-val">${thisM}<span class="stat-unit"> 건</span></div></div>`;
+  const roles=[...new Set(getRecords().map(r=>r.candidateRole))].filter(Boolean);
+  const sel=document.getElementById('filterRole');const cur=sel.value;
+  sel.innerHTML='<option value="">전체 직무</option>'+roles.map(r=>`<option value="${r}"${r===cur?' selected':''}>${r}</option>`).join('');
+}
+function renderAdminTable(){
+  if(!adminUnlocked)return;
+  const fg=document.getElementById('filterGrade')?.value||'';
+  const fr=document.getElementById('filterRole')?.value||'';
+  const records=getRecords().filter(r=>(!fg||r.overallGrade===fg)&&(!fr||r.candidateRole===fr)).reverse();
+  const gc=g=>g==='B+'?'Bp':g;
+  const tbody=document.getElementById('adminTableBody');
+  if(!records.length){tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:50px;color:var(--g400);">면접 기록이 없습니다</td></tr>';return;}
+  tbody.innerHTML=records.map(r=>`<tr><td style="font-size:12px;color:var(--g400)">${r.datetime}</td><td style="font-weight:600">${r.candidateName}</td><td>${r.candidateRole}</td><td><span style="font-size:11px;padding:2px 8px;border-radius:20px;background:var(--g100);color:var(--g500)">${r.candidateLevel||'—'}</span></td><td><span class="gpill ${gc(r.jobFitGrade)}">${r.jobFitGrade}</span> <span style="font-size:11px;color:var(--g400)">${r.jobFitScore}점</span></td><td><span class="gpill ${gc(r.cultureFitGrade)}">${r.cultureFitGrade}</span> <span style="font-size:11px;color:var(--g400)">${r.cultureFitScore}점</span></td><td><span class="gpill ${gc(r.overallGrade)}">${r.overallGrade}</span> <span style="font-size:11px;color:var(--g400)">${r.overallScore}점</span></td><td>${r.interviewer}</td></tr>`).join('');
+}
+function exportCSV(){
+  const records=getRecords();if(!records.length){showToast('내보낼 데이터가 없습니다.');return;}
+  const headers=['면접일시','지원자','지원직무','경력','직무적합등급','직무적합점수','조직문화등급','조직문화점수','종합등급','종합점수','면접관','요약'];
+  const rows=records.map(r=>[r.datetime,r.candidateName,r.candidateRole,r.candidateLevel,r.jobFitGrade,r.jobFitScore,r.cultureFitGrade,r.cultureFitScore,r.overallGrade,r.overallScore,r.interviewer,`"${(r.summary||'').replace(/"/g,"'")}"`]);
+  const csv=[headers.join(','),...rows.map(r=>r.join(','))].join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`면접메이트_대웅그룹_${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(url);
+  showToast('📥 CSV 다운로드 완료!');
+}
+function clearAllRecords(){localStorage.removeItem('dw_records');renderAdminStats();renderAdminTable();showToast('🗑 전체 기록이 삭제되었습니다.');}
+
+// ── MISC ──
+function toggleQ(i){const b=document.getElementById('qbody-'+i);const ic=document.getElementById('expicon-'+i);const open=b.classList.toggle('open');if(ic)ic.innerHTML=open?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>':'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>';}
+function toggleCV(id){const b=document.getElementById('cvbody-'+id);const ic=document.getElementById('cvicon-'+id);const open=b.classList.toggle('open');if(ic)ic.innerHTML=open?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>':'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>';}
+function toggleDwat(i){const b=document.getElementById('dwatbody-'+i);const ic=document.getElementById('dwaticon-'+i);const open=b.classList.toggle('open');if(ic)ic.innerHTML=open?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>':'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>';}
+function expandAll(){STATE.questions.forEach((_,i)=>{const b=document.getElementById('qbody-'+i);const ic=document.getElementById('expicon-'+i);if(b){b.classList.add('open');if(ic)ic.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>';}});}
+function collapseAll(){STATE.questions.forEach((_,i)=>{const b=document.getElementById('qbody-'+i);const ic=document.getElementById('expicon-'+i);if(b){b.classList.remove('open');if(ic)ic.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>';}});}
+function switchTab(tab){document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));const t=document.getElementById('stab-'+tab);const c=document.getElementById('tabcontent-'+tab);if(t)t.classList.add('active');if(c)c.classList.add('active');}
+function copyText(text,btn){navigator.clipboard.writeText(text).then(()=>{btn.textContent='✓ 복사됨';btn.classList.add('copied');setTimeout(()=>{btn.textContent='복사';btn.classList.remove('copied');},1800);});}
+function copyAll(){const text=STATE.questions.map((q,i)=>`Q${i+1}. ${q.q}`).join('\n\n');navigator.clipboard.writeText(text).then(()=>showToast('✅ 전체 질문이 복사되었습니다.'));}
+function saveMemo(){const v=document.getElementById('memoArea')?.value;if(v!==undefined)localStorage.setItem('dw_memo',v);}
+function saveRecord(){
+  if(!STATE.name){showToast('생성된 면접 데이터가 없습니다.');return;}
+  const lines=[`대웅그룹 면접메이트 v4 — 면접 기록`,'━'.repeat(40),`지원자: ${STATE.name}`,`직무: ${STATE.job}`,`경력: ${STATE.level}`,`면접관: ${currentUser?.name||'—'}`,`일시: ${new Date().toLocaleString('ko-KR')}`,``,`[면접 전체 녹음]`,recFinalText||'(녹음 없음)',``,`[직무 질문 & AI 매핑 답변]`,...STATE.questions.map((q,i)=>`Q${i+1} [${q.cat}] ${q.q}\n→ ${STATE.answerMap[i]||'(답변 없음)'}`),``,`[면접관 메모]`,document.querySelector('#memoArea')?.value||''];
+  const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`면접기록_${STATE.name}_${new Date().toISOString().slice(0,10)}.txt`;a.click();URL.revokeObjectURL(url);
+  showToast('💾 면접 기록 저장 완료!');
+}
+function clearAll(){
+  if(!confirm('모든 내용을 초기화할까요?'))return;
+  ['inputJD','inputResume','inputDwat'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  STATE={name:'',job:'',level:'',questions:[],dwatQ:[],summaryTags:[],checkPoints:[],fitScores:{},mustCheck:[],answerMap:{}};
+  if(recActive)stopRec();recFinalText='';
+  document.getElementById('recTranscript').classList.remove('on');
+  document.getElementById('recTimer').textContent='00:00';
+  document.getElementById('recBtn').className='rec-start';document.getElementById('recBtn').textContent='● 녹음 시작';
+  document.getElementById('recTitle').textContent='면접 전체 녹음';
+  document.getElementById('recSub').textContent='버튼을 눌러 면접 전체를 한 번에 녹음하세요.';
+  document.getElementById('recDot').classList.remove('on');
+  document.getElementById('resultContent').innerHTML='<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">아직 생성된 질문이 없어요</div></div>';
+  document.getElementById('evalContent').innerHTML='<div class="eval-empty"><div class="eval-empty-icon">🎙️</div><div class="eval-empty-text">면접 녹음 후 분석 버튼을 눌러주세요.</div></div>';
+  document.getElementById('sbInfo').textContent='이력서를 입력해주세요';
+  goStep(1);showPage('input');showToast('초기화되었습니다.');
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  const saved=sessionStorage.getItem('dw_user');
+  if(saved){currentUser=JSON.parse(saved);document.getElementById('loginScreen').classList.add('hidden');document.getElementById('hUser').style.display='flex';document.getElementById('hUserTxt').textContent=currentUser.name+' · '+currentUser.dept;document.getElementById('logoutBtn').style.display='inline-block';}
+});
+</script>
+</body>
+</html>
